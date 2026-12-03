@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { hitungTotal, formatRupiah } from "@/lib/format";
 import { buatPembayaranDenganKwitansi } from "@/lib/pembayaran";
+import { catatDeposit, terapkanDeposit } from "@/lib/deposit";
 import { waPembayaranDiterima } from "@/lib/wa";
 
 const LABEL_STATUS: Record<string, string> = {
@@ -53,7 +54,8 @@ function sisaTagihan(inv: {
 }
 
 export async function buatPaymentLink(
-  invoiceId: number
+  invoiceId: number,
+  jumlahOverride?: number
 ): Promise<{ ok: boolean; pesan: string; url?: string }> {
   const setting = await prisma.setting.findFirst();
   if (!setting?.midtransAktif) {
@@ -77,6 +79,13 @@ export async function buatPaymentLink(
   }
   const sisa = sisaTagihan(inv);
   if (sisa <= 0) return { ok: false, pesan: "Invoice sudah lunas." };
+  // Pelanggan boleh membayar lebih awal/double — kelebihan jadi deposit.
+  const jumlah =
+    jumlahOverride !== undefined &&
+    Number.isInteger(jumlahOverride) &&
+    jumlahOverride > 0
+      ? jumlahOverride
+      : sisa;
 
   const orderId = orderIdInvoice(inv.nomor);
   const dasar = baseUrlMidtrans(setting.midtransMode, setting.midtransApiUrl);
@@ -93,12 +102,12 @@ export async function buatPaymentLink(
           Buffer.from(`${setting.midtransServerKey.trim()}:`).toString("base64"),
       },
       body: JSON.stringify({
-        transaction_details: { order_id: orderId, gross_amount: sisa },
+        transaction_details: { order_id: orderId, gross_amount: jumlah },
         item_details: [
           {
             id: inv.nomor.replace(/[^a-zA-Z0-9_.~-]/g, "-").slice(0, 40),
             name: `Invoice ${inv.pelanggan.nama}`.slice(0, 50),
-            price: sisa,
+            price: jumlah,
             quantity: 1,
           },
         ],
@@ -188,7 +197,11 @@ export async function cekStatusPembayaran(
   const teks = await res.text();
   if (!res.ok) return { ok: false, pesan: pesanKesalahan(res.status, teks) };
 
-  let j: { transaction_status?: string; payment_type?: string };
+  let j: {
+    transaction_status?: string;
+    payment_type?: string;
+    gross_amount?: string | number;
+  };
   try {
     j = JSON.parse(teks);
   } catch {
@@ -199,24 +212,35 @@ export async function cekStatusPembayaran(
 
   if (st === "settlement" || st === "capture") {
     const sisa = sisaTagihan(inv);
-    if (sisa <= 0) {
-      return { ok: true, pesan: "Invoice sudah lunas.", lunas: true };
-    }
+    const gross = Number(j.gross_amount) > 0 ? Number(j.gross_amount) : sisa;
+    const tercatat = Math.min(gross, sisa);
+    const lebih = Math.max(gross - tercatat, 0);
     const metode =
       j.payment_type === "qris" || j.payment_type === "gopay" ? "QRIS" : "TRANSFER";
-    const pembayaran = await buatPembayaranDenganKwitansi(invoiceId, {
-      jumlah: sisa,
-      tanggal: new Date(),
-      metode,
-      catatan: `Midtrans (${j.payment_type ?? "-"})`,
-      penerima: setting.namaPemilik?.trim() || null,
-    });
-    void waPembayaranDiterima(pembayaran.id).catch(() => {});
-    return {
-      ok: true,
-      pesan: `Pembayaran ${formatRupiah(sisa)} diterima via Midtrans — invoice lunas (kwitansi ${pembayaran.kwitansi?.nomor}).`,
-      lunas: true,
-    };
+
+    let pesan = "";
+    if (tercatat > 0) {
+      const pembayaran = await buatPembayaranDenganKwitansi(invoiceId, {
+        jumlah: tercatat,
+        tanggal: new Date(),
+        metode,
+        catatan: `Midtrans (${j.payment_type ?? "-"})`,
+        penerima: setting.namaPemilik?.trim() || null,
+      });
+      void waPembayaranDiterima(pembayaran.id).catch(() => {});
+      pesan = `Pembayaran ${formatRupiah(tercatat)} diterima via Midtrans (kwitansi ${pembayaran.kwitansi?.nomor}).`;
+    }
+    if (lebih > 0) {
+      await catatDeposit(
+        inv.pelangganId,
+        lebih,
+        `Lebih bayar Midtrans dari ${inv.nomor}`
+      );
+      await terapkanDeposit(inv.pelangganId);
+      pesan += `${pesan ? " " : ""}${formatRupiah(lebih)} disimpan sebagai deposit.`;
+    }
+    if (!pesan) return { ok: true, pesan: "Invoice sudah lunas.", lunas: true };
+    return { ok: true, pesan, lunas: Math.max(sisa - tercatat, 0) <= 0 };
   }
 
   return {

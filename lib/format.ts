@@ -65,6 +65,7 @@ export const LABEL_METODE: Record<string, string> = {
   TRANSFER: "Transfer bank",
   QRIS: "QRIS",
   LAINNYA: "Lainnya",
+  DEPOSIT: "Deposit",
 };
 
 export const LABEL_STATUS_LAYANAN: Record<string, string> = {

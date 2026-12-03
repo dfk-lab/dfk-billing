@@ -5,6 +5,7 @@ import { nomorInvoiceBerikutnya } from "@/lib/invoice";
 import { kodeTagihanBaru } from "@/lib/tagihan";
 import { dumpCadangan } from "@/lib/cadangan";
 import { hitungTotal } from "@/lib/format";
+import { terapkanDeposit } from "@/lib/deposit";
 import { waKirimTagihanKePelanggan } from "@/lib/wa";
 
 const PERIODE_BERULANG = ["BULANAN", "TAHUNAN"];
@@ -96,6 +97,8 @@ export async function jalankanInvoiceOtomatis() {
       });
 
       dibuat.push({ nomor, layanan: l.nama, pelanggan: l.pelanggan.nama });
+      // Bayar di muka tersimpan sebagai deposit — lunasi invoice baru ini.
+      await terapkanDeposit(l.pelangganId);
       akhir = akhirBaru;
     }
   }

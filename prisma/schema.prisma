@@ -69,6 +69,7 @@ model Pelanggan {
   createdAt  DateTime  @default(now())
   invoices   Invoice[]
   layanan    Layanan[]
+  deposit    Deposit[]
 }
 
 model Layanan {
@@ -142,6 +143,18 @@ model Kwitansi {
   tanggal      DateTime   @default(now())
   penerima     String?
   createdAt    DateTime   @default(now())
+}
+
+// Ledger deposit pelanggan — jumlah (+) setoran/lebih bayar, (−) dipakai membayar invoice
+model Deposit {
+  id          Int       @id @default(autoincrement())
+  pelangganId Int
+  pelanggan   Pelanggan @relation(fields: [pelangganId], references: [id], onDelete: Cascade)
+  jumlah      Int
+  keterangan  String?
+  createdAt   DateTime  @default(now())
+
+  @@index([pelangganId])
 }
 
 // Log pesan WhatsApp — snapshot tanpa FK agar tetap utuh saat data terkait dihapus

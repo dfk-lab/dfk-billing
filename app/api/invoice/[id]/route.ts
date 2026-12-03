@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { dataInvoice } from "@/lib/invoice";
+import { terapkanDeposit } from "@/lib/deposit";
 
 type Konteks = { params: Promise<{ id: string }> };
 
@@ -57,6 +58,14 @@ export async function PUT(request: Request, { params }: Konteks) {
       },
       include: { items: true, pembayaran: true },
     });
+    if (existing.status === "DRAFT" && dataUtama.status === "TERKIRIM") {
+      await terapkanDeposit(invoice.pelangganId);
+      const terbaru = await prisma.invoice.findUnique({
+        where: { id },
+        include: { items: true, pembayaran: true },
+      });
+      return NextResponse.json(terbaru ?? invoice);
+    }
     return NextResponse.json(invoice);
   } catch {
     return NextResponse.json(

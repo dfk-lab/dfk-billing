@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { formatRupiah, formatTanggal, hitungTotal, LABEL_METODE } from "@/lib/format";
+import { infoDeposit } from "@/lib/deposit";
 import PanelPembayaran, { HapusPembayaran } from "./PembayaranKontrol";
 import KirimWaInvoice from "./KirimWaInvoice";
 import PaymentLinkKontrol from "./PaymentLinkKontrol";
@@ -44,6 +45,8 @@ export default async function DetailInvoicePage({
     prisma.setting.findFirst(),
   ]);
   if (!invoice) notFound();
+
+  const deposit = await infoDeposit(invoice.pelangganId);
 
   const { subtotal, diskon, ppn, total } = hitungTotal(
     invoice.items,
@@ -256,8 +259,11 @@ export default async function DetailInvoicePage({
             )}
             <PanelPembayaran
               invoiceId={invoice.id}
+              total={total}
               sisa={sisa}
               namaPemilik={setting?.namaPemilik ?? ""}
+              depositSaldo={deposit.saldo}
+              draft={invoice.status === "DRAFT"}
             />
             <div className="kaca p-6">
               {invoice.pembayaran.length === 0 ? (
@@ -292,6 +298,36 @@ export default async function DetailInvoicePage({
                 </ul>
               )}
             </div>
+            {(deposit.saldo > 0 || deposit.entri.length > 0) && (
+              <div className="kaca p-6">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h2 className="text-sm font-semibold text-slate-100">Deposit pelanggan</h2>
+                  <span className="text-sm font-semibold text-cyan-300">
+                    {formatRupiah(deposit.saldo)}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-slate-500">
+                  Kelebihan bayar tersimpan di sini dan otomatis melunasi tagihan berikutnya.
+                </p>
+                {deposit.entri.length > 0 && (
+                  <ul className="mt-3 space-y-1.5 text-xs">
+                    {deposit.entri.map((d) => (
+                      <li key={d.id} className="flex justify-between gap-3 text-slate-400">
+                        <span className="truncate">{d.keterangan}</span>
+                        <span
+                          className={`shrink-0 tabular-nums ${
+                            d.jumlah >= 0 ? "text-emerald-300" : "text-rose-300"
+                          }`}
+                        >
+                          {d.jumlah >= 0 ? "+" : "−"}
+                          {formatRupiah(Math.abs(d.jumlah))}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>

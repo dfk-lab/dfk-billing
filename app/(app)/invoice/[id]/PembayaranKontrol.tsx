@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, formatRpPendek } from "@/lib/format";
 
 const inputCls = "masukan mt-1 w-full text-sm";
 const labelCls = "label";
@@ -18,12 +18,18 @@ function hariIni() {
 
 export default function PanelPembayaran({
   invoiceId,
+  total,
   sisa,
   namaPemilik,
+  depositSaldo,
+  draft,
 }: {
   invoiceId: number;
+  total: number;
   sisa: number;
   namaPemilik: string;
+  depositSaldo: number;
+  draft: boolean;
 }) {
   const router = useRouter();
   const [terbuka, setTerbuka] = useState(false);
@@ -56,11 +62,18 @@ export default function PanelPembayaran({
     });
     setMenyimpan(false);
     if (res.ok) {
-      const data = await res.json().catch(() => null);
+      const data = (await res.json().catch(() => null)) as {
+        kwitansi?: { nomor?: string };
+        deposit?: number;
+      } | null;
+      const deposit = Number(data?.deposit ?? 0);
       setTerbuka(false);
       setNotifikasi({
         jenis: "ok",
-        teks: `Pembayaran tercatat. Kwitansi ${data?.kwitansi?.nomor ?? ""} dibuat.`,
+        teks: data?.kwitansi?.nomor
+          ? `Pembayaran tercatat. Kwitansi ${data.kwitansi.nomor} dibuat.` +
+            (deposit > 0 ? ` Kelebihan ${formatRupiah(deposit)} masuk deposit.` : "")
+          : `${formatRupiah(deposit)} dicatat sebagai deposit pelanggan.`,
       });
       router.refresh();
     } else {
@@ -71,6 +84,18 @@ export default function PanelPembayaran({
       });
     }
   }
+
+  const jumlahInput = Math.round(Number(form.jumlah));
+  const sisaPositif = Math.max(sisa, 0);
+  const lebih =
+    draft || !Number.isFinite(jumlahInput) ? 0 : Math.max(jumlahInput - sisaPositif, 0);
+  const opsiCepat = draft
+    ? []
+    : [
+        { label: "Lunas", jumlah: sisaPositif },
+        { label: "+1 periode", jumlah: sisaPositif + total },
+        { label: "+2 periode", jumlah: sisaPositif + total * 2 },
+      ].filter((o) => o.jumlah > 0);
 
   return (
     <>
@@ -113,9 +138,29 @@ export default function PanelPembayaran({
                   onChange={(e) => setForm({ ...form, jumlah: e.target.value })}
                   className={inputCls}
                 />
-                {sisa > 0 && (
-                  <p className="mt-1 text-xs text-slate-500">
-                    Sisa tagihan: {formatRupiah(sisa)}
+                {opsiCepat.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {opsiCepat.map((o) => (
+                      <button
+                        key={o.label}
+                        type="button"
+                        onClick={() => setForm({ ...form, jumlah: String(o.jumlah) })}
+                        className="tombol-mini"
+                      >
+                        {o.label} · {formatRpPendek(o.jumlah)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <p className="mt-1 text-xs text-slate-500">
+                  {sisa > 0 ? `Sisa tagihan ${formatRupiah(sisa)}. ` : ""}
+                  Pembayaran bisa kapan saja, termasuk jauh sebelum jatuh tempo.
+                  {depositSaldo > 0 ? ` Deposit tersedia ${formatRupiah(depositSaldo)}.` : ""}
+                </p>
+                {lebih > 0 && (
+                  <p className="mt-1 text-xs text-cyan-300">
+                    {formatRupiah(lebih)} menjadi deposit pelanggan dan otomatis dipakai untuk
+                    tagihan berikutnya.
                   </p>
                 )}
               </div>

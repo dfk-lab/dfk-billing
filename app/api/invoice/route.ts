@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import { dataInvoice, nomorInvoiceBerikutnya } from "@/lib/invoice";
 import { kodeTagihanBaru } from "@/lib/tagihan";
+import { terapkanDeposit } from "@/lib/deposit";
 import { waInvoiceBaru } from "@/lib/wa";
 
 export async function GET(request: Request) {
@@ -64,9 +65,16 @@ export async function POST(request: Request) {
         include: { items: true, pembayaran: true },
       });
       if (invoice.status !== "DRAFT") {
+        await terapkanDeposit(invoice.pelangganId);
         void waInvoiceBaru(invoice.id).catch(() => {});
       }
-      return NextResponse.json(invoice, { status: 201 });
+      const terbaru = await prisma.invoice
+        .findUnique({
+          where: { id: invoice.id },
+          include: { items: true, pembayaran: true },
+        })
+        .catch(() => null);
+      return NextResponse.json(terbaru ?? invoice, { status: 201 });
     } catch (e) {
       terakhir = e;
       if (

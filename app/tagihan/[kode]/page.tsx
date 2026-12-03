@@ -1,6 +1,9 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { formatRupiah, formatTanggal, hitungTotal } from "@/lib/format";
+import { saldoDeposit } from "@/lib/deposit";
+import BayarPanel from "./BayarPanel";
+import BayarManual from "./BayarManual";
 
 export const instant = false;
 
@@ -62,7 +65,12 @@ export default async function TagihanPublikPage({
       : false;
   const badge = badgeStatus(invoice.status, lunas, tempoLewat);
   const bankAda = s.namaBank || s.noRekening || s.atasNamaRekening;
-  const pembayaranAda = bankAda || s.gambarQris;
+  const nomorKonfirmasi =
+    (setting?.waNomorAdmin || setting?.telepon || s.telepon || "").trim() || null;
+  const manualAda =
+    !lunas && (Boolean(bankAda) || Boolean(s.gambarQris) || Boolean(nomorKonfirmasi));
+  const bayarOnline = Boolean(setting?.midtransAktif) && !lunas && sisa > 0;
+  const deposit = bayarOnline ? await saldoDeposit(invoice.pelangganId) : 0;
 
   return (
     <div className="min-h-screen bg-zinc-100 px-4 py-8 sm:px-6">
@@ -245,44 +253,24 @@ export default async function TagihanPublikPage({
             </div>
           )}
 
-          {/* Pembayaran */}
-          {pembayaranAda && (
-            <div className="mt-6 border border-zinc-300 bg-zinc-50 px-4 py-3 text-[10pt]">
-              <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold">
-                    {bankAda
-                      ? "Pembayaran via transfer bank:"
-                      : "Pembayaran via QRIS:"}
-                  </p>
-                  {bankAda && (
-                    <p className="mt-0.5">
-                      {[s.namaBank, s.noRekening].filter(Boolean).join(" — ")}
-                      {s.atasNamaRekening ? ` a.n. ${s.atasNamaRekening}` : ""}
-                    </p>
-                  )}
-                  {s.gambarQris && (
-                    <p className="mt-1 text-zinc-600">
-                      Atau scan kode QRIS di samping menggunakan aplikasi
-                      pembayaran apa pun.
-                    </p>
-                  )}
-                </div>
-                {s.gambarQris && (
-                  <div className="shrink-0 text-center">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={s.gambarQris}
-                      alt="QRIS"
-                      className="h-[28mm] w-[28mm] object-contain"
-                    />
-                    <p className="text-[8pt] font-medium text-zinc-500">
-                      Scan QRIS
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
+          {/* Pembayaran manual — aktif tanpa Midtrans */}
+          {manualAda && (
+            <BayarManual
+              sisa={sisa}
+              namaBank={s.namaBank ?? null}
+              noRekening={s.noRekening ?? null}
+              atasNamaRekening={s.atasNamaRekening ?? null}
+              qris={s.gambarQris ?? null}
+              nomorWa={nomorKonfirmasi}
+              nomorInvoice={invoice.nomor}
+              namaPelanggan={invoice.pelanggan.nama}
+              namaUsaha={s.namaUsaha}
+            />
+          )}
+
+          {/* Bayar online — fleksibel, bisa lebih awal / beberapa periode */}
+          {bayarOnline && (
+            <BayarPanel kode={kode} total={total} sisa={sisa} deposit={deposit} />
           )}
 
           {/* Footer */}

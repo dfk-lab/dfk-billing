@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import StripAngka from "@/components/StripAngka";
+import { formatRupiah } from "@/lib/format";
 
 export type Pelanggan = {
   id: number;
@@ -12,6 +13,7 @@ export type Pelanggan = {
   telepon: string | null;
   alamat: string | null;
   catatan: string | null;
+  deposit?: number;
 };
 
 type FormPelanggan = {
@@ -362,6 +364,11 @@ export default function PelangganClient({
                       {p.perusahaan && (
                         <p className="text-xs text-slate-500">{p.perusahaan}</p>
                       )}
+                      {(p.deposit ?? 0) > 0 && (
+                        <span className={`badge badge-emerald mt-1`}>
+                          Deposit {formatRupiah(p.deposit ?? 0)}
+                        </span>
+                      )}
                     </td>
                     <td className="px-6 py-3 text-slate-400">
                       {p.telepon && <p>{p.telepon}</p>}
@@ -397,6 +404,11 @@ export default function PelangganClient({
                     <p className="font-medium">{p.nama}</p>
                     {p.perusahaan && (
                       <p className="text-xs text-slate-500">{p.perusahaan}</p>
+                    )}
+                    {(p.deposit ?? 0) > 0 && (
+                      <span className="badge badge-emerald mt-1">
+                        Deposit {formatRupiah(p.deposit ?? 0)}
+                      </span>
                     )}
                   </div>
                   {(p.telepon || p.email) && (
