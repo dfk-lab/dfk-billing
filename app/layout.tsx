@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -15,7 +15,16 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "DFK Billing",
   description: "Aplikasi invoice dan kwitansi tagihan",
-  icons: { icon: "/api/logo" },
+  icons: { icon: "/api/logo", apple: "/apple-icon.png" },
+  appleWebApp: {
+    capable: true,
+    title: "DFK Billing",
+    statusBarStyle: "black-translucent",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0f172a",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
