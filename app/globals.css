@@ -138,6 +138,18 @@ body::before {
   background-clip: content-box;
 }
 
+/* ===== Penjaga gulir horizontal =====
+   Batas minimum otomatis sebuah item grid adalah lebar konten terkecilnya, jadi
+   tabel ber-min-w atau teks nowrap ikut melebarkan kolom dan seluruh halaman bisa
+   digeser mendatar di ponsel. Nol-kan batas itu, lalu kunci level halaman. */
+.grid > * {
+  min-width: 0;
+}
+html,
+body {
+  overflow-x: clip;
+}
+
 /* ===== Kartu kaca ===== */
 .kaca {
   background: var(--kaca-bg);
@@ -772,6 +784,19 @@ button.kaca:hover {
 }
 
 /* ===== Cetak A4 (dipertahankan) ===== */
+/* Pratinjau di layar kecil: kertas menyusut ke lebar layar (max-w-full di JSX)
+   dan margin dalam diperkecil agar tetap terbaca tanpa digeser mendatar.
+   Ukuran A4 penuh dikembalikan saat benar-benar mencetak. */
+@media screen and (max-width: 640px) {
+  .kertas-wrap {
+    padding: 0.5rem;
+  }
+  .kertas {
+    padding: 6mm 5mm;
+    font-size: 10pt;
+  }
+}
+
 @page {
   size: A4;
   margin: 0;
@@ -789,6 +814,10 @@ button.kaca:hover {
     display: none !important;
   }
   .kertas {
+    width: 210mm !important;
+    max-width: none !important;
+    padding: 15mm !important;
+    font-size: 11pt !important;
     box-shadow: none !important;
     border: none !important;
     margin: 0 !important;

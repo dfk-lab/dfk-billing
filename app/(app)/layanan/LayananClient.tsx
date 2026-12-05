@@ -418,7 +418,7 @@ export default function LayananClient({
               {daftar.map((l) => (
                 <li key={l.id} className="space-y-2 px-4 py-4">
                   <div className="flex items-start justify-between gap-2">
-                    <div>
+                    <div className="min-w-0">
                       <p className="font-medium">{l.nama}</p>
                       <p className="text-xs text-slate-500">{l.pelangganNama}</p>
                     </div>

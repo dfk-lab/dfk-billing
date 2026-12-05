@@ -509,7 +509,7 @@ export default function InvoiceClient({
                 return (
                   <li key={inv.id} className="space-y-2 px-4 py-4">
                     <div className="flex items-start justify-between gap-2">
-                      <div>
+                      <div className="min-w-0">
                         <Link
                           href={`/invoice/${inv.id}`}
                           className="font-medium text-cyan-400"

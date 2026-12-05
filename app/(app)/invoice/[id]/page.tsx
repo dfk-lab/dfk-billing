@@ -21,6 +21,12 @@ function badgeStatus(
   return { label: "Terkirim", cls: "badge-amber" };
 }
 
+function qtyTeks(qty: number) {
+  return Number.isInteger(qty)
+    ? String(qty)
+    : qty.toLocaleString("id-ID", { maximumFractionDigits: 2 });
+}
+
 export default async function DetailInvoicePage({
   params,
 }: {
@@ -62,7 +68,7 @@ export default async function DetailInvoicePage({
   const badge = badgeStatus(invoice.status, lunas, tempoLewat);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <Link
@@ -71,7 +77,7 @@ export default async function DetailInvoicePage({
           >
             ← Kembali ke daftar invoice
           </Link>
-          <h1 className="mt-1 flex flex-wrap items-center gap-2 text-2xl font-semibold tracking-tight">
+          <h1 className="mt-1 flex flex-wrap items-center gap-2 text-xl font-semibold tracking-tight md:text-2xl">
             {invoice.nomor}
             <span className={`badge ${badge.cls}`}>
               {badge.label}
@@ -106,9 +112,9 @@ export default async function DetailInvoicePage({
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          <div className="kaca p-6">
+      <div className="grid gap-4 md:gap-6 lg:grid-cols-3">
+        <div className="space-y-4 md:space-y-6 lg:col-span-2">
+          <div className="kaca p-4 md:p-6">
             <h2 className="text-sm font-semibold text-slate-100">Informasi</h2>
             <dl className="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
@@ -170,10 +176,11 @@ export default async function DetailInvoicePage({
           </div>
 
           <div className="kaca">
-            <div className="border-b border-white/10 px-6 py-4">
+            <div className="border-b border-white/10 px-4 py-3 md:px-6 md:py-4">
               <h2 className="text-sm font-semibold text-slate-100">Item tagihan</h2>
             </div>
-            <div className="overflow-x-auto">
+            {/* Tabel — layar sedang ke atas */}
+            <div className="hidden overflow-x-auto md:block">
               <table className="tabel min-w-[560px]">
                 <thead>
                   <tr className="border-b border-white/10 text-xs uppercase tracking-wide text-slate-500">
@@ -188,9 +195,7 @@ export default async function DetailInvoicePage({
                     <tr key={it.id} className="border-b border-white/10 last:border-0">
                       <td className="px-6 py-3">{it.deskripsi}</td>
                       <td className="px-6 py-3 text-right text-slate-400">
-                        {Number.isInteger(it.qty)
-                          ? it.qty
-                          : it.qty.toLocaleString("id-ID", { maximumFractionDigits: 2 })}
+                        {qtyTeks(it.qty)}
                       </td>
                       <td className="whitespace-nowrap px-6 py-3 text-right text-slate-400">
                         {formatRupiah(it.hargaSatuan)}
@@ -203,11 +208,28 @@ export default async function DetailInvoicePage({
                 </tbody>
               </table>
             </div>
+
+            {/* Daftar ringkas — layar kecil */}
+            <ul className="divide-y divide-white/10 md:hidden">
+              {invoice.items.map((it) => (
+                <li key={it.id} className="flex items-start justify-between gap-3 px-4 py-3">
+                  <div className="min-w-0">
+                    <p className="text-sm">{it.deskripsi}</p>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      {qtyTeks(it.qty)} × {formatRupiah(it.hargaSatuan)}
+                    </p>
+                  </div>
+                  <p className="shrink-0 text-sm font-medium">
+                    {formatRupiah(it.qty * it.hargaSatuan)}
+                  </p>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
-        <div className="space-y-6">
-          <div className="kaca p-6">
+        <div className="space-y-4 md:space-y-6">
+          <div className="kaca p-4 md:p-6">
             <h2 className="text-sm font-semibold text-slate-100">Ringkasan</h2>
             <div className="mt-4 space-y-2 text-sm">
               <div className="flex justify-between text-slate-400">
@@ -247,7 +269,7 @@ export default async function DetailInvoicePage({
 
           <div className="space-y-3">
             {(setting?.midtransAktif || invoice.paymentLinkUrl) && (
-              <div className="kaca p-6">
+              <div className="kaca p-4 md:p-6">
                 <PaymentLinkKontrol
                   invoiceId={invoice.id}
                   sisa={sisa}
@@ -265,7 +287,7 @@ export default async function DetailInvoicePage({
               depositSaldo={deposit.saldo}
               draft={invoice.status === "DRAFT"}
             />
-            <div className="kaca p-6">
+            <div className="kaca p-4 md:p-6">
               {invoice.pembayaran.length === 0 ? (
                 <p className="text-sm text-slate-500">
                   Belum ada pembayaran tercatat.
@@ -299,7 +321,7 @@ export default async function DetailInvoicePage({
               )}
             </div>
             {(deposit.saldo > 0 || deposit.entri.length > 0) && (
-              <div className="kaca p-6">
+              <div className="kaca p-4 md:p-6">
                 <div className="flex items-baseline justify-between gap-2">
                   <h2 className="text-sm font-semibold text-slate-100">Deposit pelanggan</h2>
                   <span className="text-sm font-semibold text-cyan-300">

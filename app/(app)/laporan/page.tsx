@@ -432,7 +432,7 @@ export default async function LaporanPage() {
               <ul className="divide-y divide-white/10 px-4 md:hidden">
                 {detail.map((d) => (
                   <li key={d.nomor} className="flex items-start justify-between gap-2 py-3 text-sm">
-                    <div>
+                    <div className="min-w-0">
                       <p className="font-medium">{d.nomor}</p>
                       <p className="text-xs text-slate-500">
                         {d.pelanggan}

@@ -141,7 +141,7 @@ export default async function CariPage({
             const lunas = total > 0 && dibayar >= total;
             return (
               <li key={inv.id} className="flex items-start justify-between gap-2">
-                <div>
+                <div className="min-w-0">
                   <Link
                     href={`/invoice/${inv.id}`}
                     className="font-medium text-cyan-400 hover:text-cyan-300 hover:underline"
@@ -170,7 +170,7 @@ export default async function CariPage({
         <ul className="space-y-3 text-sm">
           {pelanggan.map((p) => (
             <li key={p.id} className="flex items-start justify-between gap-2">
-              <div>
+              <div className="min-w-0">
                 <p className="font-medium">{p.nama}</p>
                 {p.perusahaan && (
                   <p className="text-xs text-slate-500">{p.perusahaan}</p>
@@ -186,7 +186,7 @@ export default async function CariPage({
         <ul className="space-y-3 text-sm">
           {layanan.map((l) => (
             <li key={l.id} className="flex items-start justify-between gap-2">
-              <div>
+              <div className="min-w-0">
                 <p className="font-medium">{l.nama}</p>
                 <p className="text-xs text-slate-500">{l.pelanggan.nama}</p>
               </div>
@@ -200,7 +200,7 @@ export default async function CariPage({
         <ul className="space-y-3 text-sm">
           {kwitansi.map((k) => (
             <li key={k.id} className="flex items-start justify-between gap-2">
-              <div>
+              <div className="min-w-0">
                 <p className="font-medium">{k.nomor}</p>
                 <p className="text-xs text-slate-500">
                   Untuk {k.pembayaran.invoice.nomor} ·{" "}

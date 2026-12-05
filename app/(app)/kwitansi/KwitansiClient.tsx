@@ -292,7 +292,7 @@ export default function KwitansiClient({
               {daftar.map((k) => (
                 <li key={k.id} className="space-y-2 px-4 py-4">
                   <div className="flex items-start justify-between gap-2">
-                    <div>
+                    <div className="min-w-0">
                       <p className="font-medium">{k.nomor}</p>
                       <p className="text-xs text-slate-500">
                         {k.pelangganNama}

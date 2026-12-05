@@ -155,19 +155,19 @@ export default async function TagihanPublikPage({
 
           {/* Tabel item */}
           <div className="mt-6 overflow-x-auto">
-            <table className="w-full min-w-[420px] border-collapse text-[10.5pt]">
+            <table className="w-full border-collapse text-[9.5pt] sm:min-w-[420px] sm:text-[10.5pt]">
               <thead>
                 <tr className="bg-zinc-100 text-left">
-                  <th className="border border-zinc-300 px-3 py-2 font-semibold">
+                  <th className="border border-zinc-300 px-1.5 py-1.5 sm:px-3 sm:py-2 font-semibold">
                     Deskripsi
                   </th>
-                  <th className="border border-zinc-300 px-3 py-2 text-right font-semibold">
+                  <th className="border border-zinc-300 px-1.5 py-1.5 sm:px-3 sm:py-2 text-right font-semibold">
                     Qty
                   </th>
-                  <th className="border border-zinc-300 px-3 py-2 text-right font-semibold">
+                  <th className="border border-zinc-300 px-1.5 py-1.5 sm:px-3 sm:py-2 text-right font-semibold">
                     Harga satuan
                   </th>
-                  <th className="border border-zinc-300 px-3 py-2 text-right font-semibold">
+                  <th className="border border-zinc-300 px-1.5 py-1.5 sm:px-3 sm:py-2 text-right font-semibold">
                     Jumlah
                   </th>
                 </tr>
@@ -175,20 +175,20 @@ export default async function TagihanPublikPage({
               <tbody>
                 {invoice.items.map((it) => (
                   <tr key={it.id}>
-                    <td className="border border-zinc-300 px-3 py-2 align-top">
+                    <td className="border border-zinc-300 px-1.5 py-1.5 sm:px-3 sm:py-2 align-top">
                       {it.deskripsi}
                     </td>
-                    <td className="border border-zinc-300 px-3 py-2 text-right align-top">
+                    <td className="border border-zinc-300 px-1.5 py-1.5 sm:px-3 sm:py-2 text-right align-top">
                       {Number.isInteger(it.qty)
                         ? it.qty
                         : it.qty.toLocaleString("id-ID", {
                             maximumFractionDigits: 2,
                           })}
                     </td>
-                    <td className="border border-zinc-300 px-3 py-2 text-right align-top">
+                    <td className="border border-zinc-300 px-1.5 py-1.5 sm:px-3 sm:py-2 text-right align-top">
                       {formatRupiah(it.hargaSatuan)}
                     </td>
-                    <td className="border border-zinc-300 px-3 py-2 text-right align-top">
+                    <td className="border border-zinc-300 px-1.5 py-1.5 sm:px-3 sm:py-2 text-right align-top">
                       {formatRupiah(it.qty * it.hargaSatuan)}
                     </td>
                   </tr>
