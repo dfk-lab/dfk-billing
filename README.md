@@ -88,6 +88,20 @@ docker run -d --name dfk-billing --restart unless-stopped \
 
 ```bash
 cd dfk-billing
+./update.sh
+```
+
+Bila shell menolak menjalankannya (bit executable hilang saat berkas disalin), pakai `bash update.sh`.
+
+Skrip itu melakukan, berurutan dan berhenti di langkah pertama yang gagal: memeriksa `.env` (AUTH_SECRET tidak boleh nilai default) dan memastikan tidak ada perubahan yang belum ter-commit, `git pull`, **build image baru sambil kontainer lama tetap jalan**, menghentikan kontainer sebentar untuk menyalinkan `data/dfk.db` ke `cadangan-update/` (10 cadangan terakhir disimpan), memasang kontainer baru, lalu menunggu halaman login menjawab. Kalau aplikasi tidak kunjung menjawab, cadangan terakhir bisa dikembalikan dengan:
+
+```bash
+./update.sh pulihkan
+```
+
+Cara manual (tanpa skrip) tetap bisa:
+
+```bash
 git pull
 docker compose up -d --build
 ```
@@ -117,4 +131,5 @@ instrumentation.ts    Menjalankan scheduler saat server menyala
 prisma/schema.prisma  Skema database
 Dockerfile            Build image produksi (Node 22 alpine, standalone)
 docker-compose.yml    Konfigurasi deploy CasaOS
+update.sh             Perbarui server dengan aman: build → cadangkan DB → pasang
 ```

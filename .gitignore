@@ -53,5 +53,8 @@ next-env.d.ts
 # cadangan otomatis
 /cadangan-otomatis/
 
+# cadangan sebelum ./update.sh memasang kontainer baru
+/cadangan-update/
+
 # berkas unggahan (logo/tanda tangan)
 /upload/
