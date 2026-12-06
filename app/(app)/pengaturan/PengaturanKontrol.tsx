@@ -122,7 +122,7 @@ export default function PengaturanPage() {
       return;
     }
     const data = await res.json();
-    muat(`/api/berkas/${data.nama}`);
+    muat(data.url);
   }
 
   async function simpan(e: React.FormEvent) {
@@ -280,9 +280,10 @@ export default function PengaturanPage() {
                     className="mt-1 block text-sm"
                   />
                   <p className="mt-1 text-xs text-slate-500">
-                    PNG/JPG/WEBP, maksimal 2 MB. Nama berkas otomatis diganti
-                    dengan kode unik. Tampil di sidebar, halaman login, tab
-                    browser, dan kepala invoice/kwitansi.
+                    PNG/JPG/WEBP, maksimal 2 MB. Tersimpan di basis data, jadi
+                    ikut cadangan JSON dan tidak hilang saat aplikasi
+                    diperbarui. Tampil di sidebar, halaman login, tab browser,
+                    dan kepala invoice/kwitansi.
                   </p>
                 </>
               )}

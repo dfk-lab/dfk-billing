@@ -13,4 +13,8 @@ export async function register() {
   }
   const { mulaiScheduler } = await import("./lib/scheduler");
   mulaiScheduler();
+  const { migrasiGambarKeBasisData } = await import("./lib/gambar-db");
+  await migrasiGambarKeBasisData().catch((err) => {
+    console.error("[dfk] migrasi gambar ke basis data gagal:", err);
+  });
 }

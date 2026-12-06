@@ -2,8 +2,10 @@ import { NextResponse } from "next/server";
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { wajibAdmin } from "@/lib/auth";
-import { hapusBerkasUrl } from "@/lib/upload";
+import { hapusBerkasUrl, urlGambarValid } from "@/lib/upload";
 import { parseHariPengingat } from "@/lib/otomatis";
+
+const KUNCI_GAMBAR = ["logo", "gambarTandaTangan", "gambarQris"] as const;
 
 const stringFields = [
   "namaUsaha",
@@ -126,9 +128,20 @@ export async function PUT(request: Request) {
   }
   const body = (await request.json()) as Record<string, unknown>;
   const data = ambilData(body);
+  for (const kunci of KUNCI_GAMBAR) {
+    const nilai = data[kunci];
+    if (typeof nilai === "string" && !urlGambarValid(nilai)) {
+      return NextResponse.json(
+        {
+          error: `Gambar pada "${kunci}" tidak valid — unggah ulang PNG/JPG/WEBP maksimal 2 MB.`,
+        },
+        { status: 400 }
+      );
+    }
+  }
   const existing = await prisma.setting.findFirst();
   const lama = existing as unknown as Record<string, unknown> | null;
-  for (const kunci of ["logo", "gambarTandaTangan", "gambarQris"]) {
+  for (const kunci of KUNCI_GAMBAR) {
     const nilaiLama = lama?.[kunci];
     if (
       typeof nilaiLama === "string" &&

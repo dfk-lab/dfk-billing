@@ -94,6 +94,8 @@ docker compose up -d --build
 
 Skema database diterapkan otomatis saat kontainer menyala (`prisma db push` — aman untuk penambahan kolom). Data di volume tidak tersentuh.
 
+Logo, tanda tangan, dan QRIS disimpan sebagai data di dalam file basis data (bukan folder terpisah), jadi ikut volume `./data` dan ikut cadangan JSON. Berkas lama di `UPLOAD_DIR` otomatis dipindahkan ke basis data saat server menyala, dan nilai lama tetap bisa dibaca bila filenya masih ada.
+
 ## Variabel lingkungan
 
 | Variabel | Wajib | Keterangan |
@@ -101,7 +103,7 @@ Skema database diterapkan otomatis saat kontainer menyala (`prisma db push` — 
 | `DATABASE_URL` | ya | Lokasi file SQLite, contoh Docker: `file:/app/data/dfk.db` |
 | `AUTH_SECRET` | ya | Kunci tanda-tangan JWT sesi login — gunakan string acak panjang |
 | `CADANGAN_DIR` | tidak | Folder cadangan otomatis (default `./cadangan-otomatis`) |
-| `UPLOAD_DIR` | tidak | Folder berkas unggahan logo/tanda tangan (default `./upload`; Docker: `/app/data/upload`) |
+| `UPLOAD_DIR` | tidak | Hanya untuk berkas lama: folder logo/tanda tangan/QRIS yang diunggah sebelum gambar disimpan di basis data (default `./upload`; Docker: `/app/data/upload`) |
 
 ## Struktur penting
 

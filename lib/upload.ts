@@ -1,19 +1,17 @@
-import { randomBytes } from "node:crypto";
-import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { readFileSync, unlinkSync } from "node:fs";
 import path from "node:path";
-
-const EKSTENSI: Record<string, string> = {
-  "image/png": "png",
-  "image/jpeg": "jpg",
-  "image/webp": "webp",
-};
-
-const JENIS = ["logo", "ttd", "qris"];
 
 export const UKURAN_MAKS = 2 * 1024 * 1024;
 
-// Ketentuan nama berkas: <jenis>-<YYYYMMDD>-<kode unik 8 hex>.<ekstensi>
+const MIME_GAMBAR = ["image/png", "image/jpeg", "image/webp"];
+
+// Ketentuan nama berkas lama (masih dibaca agar nilai lama tetap tampil):
+// <jenis>-<YYYYMMDD>-<kode unik 8 hex>.<ekstensi>
 const POLA_NAMA = /^(logo|ttd|qris)-(\d{8})-([0-9a-f]{8})\.(png|jpg|webp)$/;
+const POLA_DATA_URL = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=\s]+$/;
+
+// Base64 menambah ~4/3 ukuran berkas aslinya.
+export const URL_GAMBAR_PANJANG_MAKS = Math.ceil(UKURAN_MAKS / 3) * 4 + 64;
 
 export function dirUpload(): string {
   return process.env.UPLOAD_DIR || "./upload";
@@ -27,23 +25,14 @@ export function tipeMimeDariNama(nama: string): string {
       : "image/jpeg";
 }
 
-export function simpanBerkas(
-  buffer: Buffer,
-  tipeMime: string,
-  jenis: string
-): string | null {
-  if (!JENIS.includes(jenis)) return null;
-  const ext = EKSTENSI[tipeMime];
-  if (!ext) return null;
-  const kini = new Date();
-  const tgl =
-    String(kini.getFullYear()) +
-    String(kini.getMonth() + 1).padStart(2, "0") +
-    String(kini.getDate()).padStart(2, "0");
-  const nama = `${jenis}-${tgl}-${randomBytes(4).toString("hex")}.${ext}`;
-  mkdirSync(dirUpload(), { recursive: true });
-  writeFileSync(path.join(dirUpload(), nama), buffer);
-  return nama;
+export function keDataUrl(buffer: Buffer, tipeMime: string): string | null {
+  if (!MIME_GAMBAR.includes(tipeMime)) return null;
+  return `data:${tipeMime};base64,${buffer.toString("base64")}`;
+}
+
+export function urlGambarValid(nilai: string): boolean {
+  if (nilai === "" || nilai.startsWith("/api/berkas/")) return true;
+  return nilai.length <= URL_GAMBAR_PANJANG_MAKS && POLA_DATA_URL.test(nilai);
 }
 
 export function bacaBerkas(nama: string): Buffer | null {
@@ -53,6 +42,14 @@ export function bacaBerkas(nama: string): Buffer | null {
   } catch {
     return null;
   }
+}
+
+// Berkas lama di UPLOAD_DIR dipindah ke dalam basis data sebagai data URL.
+export function berkasKeDataUrl(url: string): string | null {
+  if (!url.startsWith("/api/berkas/")) return null;
+  const nama = url.slice("/api/berkas/".length);
+  const isi = bacaBerkas(nama);
+  return isi ? keDataUrl(isi, tipeMimeDariNama(nama)) : null;
 }
 
 export function keArrayBuffer(buffer: Buffer): ArrayBuffer {

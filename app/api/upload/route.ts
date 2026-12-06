@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { connection } from "next/server";
 import { wajibAdmin } from "@/lib/auth";
-import { UKURAN_MAKS, simpanBerkas } from "@/lib/upload";
+import { UKURAN_MAKS, keDataUrl } from "@/lib/upload";
 
 export async function POST(request: Request) {
   const sesi = await wajibAdmin();
@@ -33,16 +33,14 @@ export async function POST(request: Request) {
       { status: 400 }
     );
   }
-  const nama = simpanBerkas(
-    Buffer.from(await berkas.arrayBuffer()),
-    berkas.type,
-    jenis
-  );
-  if (!nama) {
+  // Disimpan sebagai data URL di SQLite supaya ikut volume basis data dan
+  // cadangan JSON — tidak hilang saat kontainer dibuat ulang.
+  const url = keDataUrl(Buffer.from(await berkas.arrayBuffer()), berkas.type);
+  if (!url) {
     return NextResponse.json(
       { error: "Tipe berkas harus PNG, JPG, atau WEBP." },
       { status: 400 }
     );
   }
-  return NextResponse.json({ nama });
+  return NextResponse.json({ url });
 }
