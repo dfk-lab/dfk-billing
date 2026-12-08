@@ -61,10 +61,15 @@ fi
 
 # ---------- update ----------
 git rev-parse --git-dir >/dev/null 2>&1 || berhenti "folder ini bukan repo git."
-kotor="$(git status --porcelain)"
-[ -z "$kotor" ] || berhenti "ada perubahan belum ter-commit di server:
+kotor="$(git status --porcelain --untracked-files=no)"
+[ -z "$kotor" ] || berhenti "ada perubahan kode yang belum ter-commit di server:
 $kotor
 Simpan/stash dulu (jangan edit kode langsung di server)."
+tak_track="$(git ls-files --others --exclude-standard)"
+if [ -n "$tak_track" ]; then
+  info "berkas tidak ter-track di server (dibiarkan, tidak disentuh):"
+  echo "$tak_track" | sed 's/^/      /'
+fi
 
 info "mengambil kode terbaru dari GitHub…"
 cabang="$(git rev-parse --abbrev-ref HEAD)"
