@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import OtomatisasiKontrol from "./OtomatisasiKontrol";
 import PenggunaKontrol from "./PenggunaKontrol";
+import { beriTahuLogoBerubah } from "@/components/LogoUsaha";
 import {
   CONTOH_VAR_KWITANSI,
   CONTOH_VAR_TAGIHAN,
@@ -144,6 +145,9 @@ export default function PengaturanPage() {
       setSkMidtrans("");
       setStatus("tersimpan");
       setPesan("");
+      beriTahuLogoBerubah();
+      const ikon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+      if (ikon) ikon.href = `/api/logo?v=${Date.now()}`;
       setTimeout(() => setStatus("idle"), 2000);
     } else {
       setStatus("gagal");

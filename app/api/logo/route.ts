@@ -30,9 +30,10 @@ export async function GET(request: Request) {
       },
     });
   }
-  // Location relatif agar tetap benar di belakang reverse proxy (CasaOS/HTTPS)
+  // Location relatif agar tetap benar di belakang reverse proxy (CasaOS/HTTPS);
+  // no-store supaya 307 ini tidak disimpan browser dan logo baru langsung kelihatan.
   return new NextResponse(null, {
     status: 307,
-    headers: { Location: "/logo-dfk.svg" },
+    headers: { Location: "/logo-dfk.svg", "Cache-Control": "no-store" },
   });
 }
