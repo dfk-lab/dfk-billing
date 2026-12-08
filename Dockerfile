@@ -10,6 +10,9 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
+# prisma.config.ts membaca env("DATABASE_URL") saat generate/build, dan .env tidak ikut
+# masuk image — beri nilai sementara; runtime memakai DATABASE_URL dari compose.
+ENV DATABASE_URL="file:./dev.db"
 RUN npx prisma generate && npm run build
 
 # ---- Runtime ----
@@ -18,8 +21,9 @@ WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=4000 \
-    HOSTNAME=0.0.0.0
-RUN npm i -g prisma@6.19.3 \
+    HOSTNAME=0.0.0.0 \
+    NODE_PATH=/usr/local/lib/node_modules
+RUN npm i -g prisma@6.19.3 dotenv \
     && apk add --no-cache su-exec \
     && addgroup -S nodejs \
     && adduser -S nextjs -G nodejs \
